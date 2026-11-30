@@ -6,8 +6,8 @@
  */
 
 // Librairie du catalogue de produits.
+include('lib/sql.lib.php');
 include('lib/catalogue.lib.php');
-
 // Définir la variable $page pour indiquer la page affichée.
 $page = 'teeshirts';
 
@@ -16,8 +16,12 @@ include('parties-communes/entete.php');
 
 /******* GESTION DU TRI ************/
 $tri = isset($_GET['tri']) ? $_GET['tri'] : "aleatoire";
+// Remarquez l'utilisation de l'opérateur de COALESCENCE NULLES (??)
+$filtre = $_GET['filtre'] ?? 'tous';
 
-[$themes, $produits] = obtenirCatalogue($page, $langue, $tri);
+$cnx = connexion();
+$themes = obtenirThemes($cnx);
+$produits = obtenirProduits($cnx, $filtre, $tri);
 
 // Formatteur des montants d'argent
 $formatteurMontants = new NumberFormatter($langue, NumberFormatter::CURRENCY);
@@ -33,9 +37,10 @@ $formatteurMontants = new NumberFormatter($langue, NumberFormatter::CURRENCY);
 
 					<!-- Gabarit pour le choix d'un thème -->
 
-					<?php foreach ($themes as $codeTheme => $nomTheme) : ?>
-						<option value="<?= $codeTheme; ?>">
-							<?= $nomTheme; ?>
+					<?php foreach ($themes as $unTheme) : ?>
+						<option 
+						<?= ($unTheme->id == $filtre) ? "selected" : ""; ?> value="<?= $unTheme->id; ?>">
+						<?= $unTheme->nom; ?>
 						</option>
 					<?php endforeach; ?>
 
@@ -44,17 +49,17 @@ $formatteurMontants = new NumberFormatter($langue, NumberFormatter::CURRENCY);
 			<div class="tri">
 				<label for="tri">Trier par : </label>
 				<select name="tri" id="tri">
-					<option <?= ($tri == 'aleatoire') ? ' selected ' : ''; ?> value="aleatoire">Aléatoire</option>
-					<option <?= ($tri == 'ventesDesc') ? ' selected ' : ''; ?> value="ventesDesc">Meilleur vendeur</option>
-					<option <?= ($tri == 'prixAsc') ? ' selected ' : ''; ?> value="prixAsc">Prix / ascendant</option>
-					<option <?= ($tri == 'prixDesc') ? ' selected ' : ''; ?> value="prixDesc">Prix / descendant</option>
+					<option <?= ($tri == 'RAND()') ? ' selected ' : ''; ?> value="RAND()">Aléatoire</option>
+					<option <?= ($tri == 'ventes DESC') ? ' selected ' : ''; ?> value="ventes DESC">Meilleur vendeur</option>
+					<option <?= ($tri == 'prix ASC') ? ' selected ' : ''; ?> value="prix ASC">Prix / ascendant</option>
+					<option <?= ($tri == 'prix DESC') ? ' selected ' : ''; ?> value="prix DESC">Prix / descendant</option>
 
 					<!-- Les trois options suivantes sont désactivées pour le moment -->
 
 					<!-- 
-					<option <?= ($tri == 'nomAsc') ? ' selected ' : ''; ?> value="nomAsc">Alpha / ascendant</option>
-					<option <?= ($tri == 'nomDesc') ? ' selected ' : ''; ?> value="nomDesc">Alpha / descendant</option>
-					<option <?= ($tri == 'dacDesc') ? ' selected ' : ''; ?> value="dacDesc">Nouveauté</option> 
+					<option <?= ($tri == 'nom ASC') ? ' selected ' : ''; ?> value="nom ASC">Alpha / ascendant</option>
+					<option <?= ($tri == 'nom DESC') ? ' selected ' : ''; ?> value="nom DESC">Alpha / descendant</option>
+					<option <?= ($tri == 'dac DESC') ? ' selected ' : ''; ?> value="dac DESC">Nouveauté</option> 
 					-->
 
 				</select>
@@ -63,14 +68,20 @@ $formatteurMontants = new NumberFormatter($langue, NumberFormatter::CURRENCY);
 	</article>
 	<article class="principal">
 		<!-- Gabarit -->
-		<?php foreach ($produits as $prd) : ?>
+		<?php foreach ($produits as $prd) :
+			$image = ($prd->fichier_image != "") ? $prd->fichier_image : "blanc.png"; 
+			if(!file_exists("images/produits/teeshirts/$image")) 
+				{
+					$image = "noir.png";
+				}
+		?>
 			<div class="produit">
 				<span class="image">
 					<img
-						src="images/produits/teeshirts/<?= $prd->id; ?>.webp"
-						alt="<?= $prd->nom->$langue; ?>">
+						src="images/produits/teeshirts/<?= $prd->fichier_image; ?>.webp"
+						alt="<?= $prd->nom; ?>">
 				</span>
-				<span class="nom"><?= $prd->nom->$langue; ?></span>
+				<span class="nom"><?= $prd->nom; ?></span>
 				<span class="prix">
 					<?= $formatteurMontants->formatCurrency($prd->prix, 'CAD'); ?>
 				</span>
