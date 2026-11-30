@@ -78,7 +78,7 @@ $formatteurMontants = new NumberFormatter($langue, NumberFormatter::CURRENCY);
 			<div class="produit">
 				<span class="image">
 					<img
-						src="images/produits/teeshirts/<?= $prd->fichier_image; ?>.webp"
+						src="images/produits/teeshirts/<?= $image; ?>"
 						alt="<?= $prd->nom; ?>">
 				</span>
 				<span class="nom"><?= $prd->nom; ?></span>
