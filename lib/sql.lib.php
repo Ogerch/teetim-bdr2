@@ -40,9 +40,13 @@ function requete($cnx, $req, $param=[])
     //     }
 } 
 
-function creer() 
+function creer($cnx, $req, $param=[]) 
 {
-
+    $res = requete($cnx, $req, $param);
+    if($res === false) {
+        return false;
+    }
+    return $cnx->lastInsertId();
 } 
 /**
  * Soumet une requete parametree au server DB.
@@ -50,7 +54,7 @@ function creer()
  * @param string $req Chaine contenant une commande SQL de type SELECT.
  * @param array $param tableau contenant les valeurs de remplacement dans la requete par defaut ce tableau est vide
  * 
- * @return array Un tableau contenant le jeu d'enrigstrements correspondant à la requete de lecture SELECT. Tableau vide si la requete échoue, un tableau vide est returne.
+ * @return object[] Un tableau contenant le jeu d'enrigstrements correspondant à la requete de lecture SELECT. Tableau vide si la requete échoue, un tableau vide est returne.
  *  */
 function lire($cnx, $req, $param=[]) 
 {

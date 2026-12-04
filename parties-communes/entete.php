@@ -1,6 +1,22 @@
 <?php
 // Inclure les fichiers de librairies requis
 include('lib/i18n.lib.php');
+include('lib/sql.lib.php');
+include('lib/panier.lib.php');
+
+/************** Gestion du panier *******************/
+$cnx = connexion();
+$idPanier = validerPanierSession($cnx);
+// On genere un numero serie d'un chariot
+
+$numeroPanier = uniqid("", true);
+// echo $numeroPanier;
+// Le sauvegarder en cookie
+setcookie("teetim-panier", $numeroPanier, time() + 365*24*60*3600);
+// Et sur la BD
+creer($cnx, "INSERT INTO panier VALUES (NULL, ? , NOW())", [$numeroPanier])	;
+
+
 
 $languesDispo = obtenirLanguesDisponibles();
 $langue = determinerLangue($languesDispo);

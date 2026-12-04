@@ -1,7 +1,8 @@
-<?php 
+<?php
+
 /**** 
  * 
- * */; 
+ * */;
 
 
 /**
@@ -10,15 +11,16 @@
  * @return object[] Tableau des thèmes (chaque theme est un objet PHP ayant les props id et nom)
  *  
  */
-function obtenirThemes($cnx) {
-$cnx = connexion();
-return lire($cnx, "SELECT * FROM theme");
+function obtenirThemes($cnx)
+{
+    $cnx = connexion();
+    return lire($cnx, "SELECT * FROM theme");
 }
 
 function obtenirProduits($cnx, $filtre, $tri)
 {
     // On filtre uniquement si $filtre est un entier
-    $clauseWhere = is_int($filtre!='tous') ? "WHERE thm_id = ?" : "";
+    $clauseWhere = is_int($filtre != 'tous') ? "WHERE thm_id = ?" : "";
 
     // Liste des tris autorisés (whitelist)
     $trisAcceptables = [
@@ -34,7 +36,7 @@ function obtenirProduits($cnx, $filtre, $tri)
     $tri = in_array($tri, $trisAcceptables, true) ? $tri : 'RAND()';
 
     // Paramètres de la requête
-    $param = is_int($filtre!='tous') ? [$filtre] : [];
+    $param = is_int($filtre != 'tous') ? [$filtre] : [];
 
     // Exécution de la requête
     return lire(
@@ -43,5 +45,3 @@ function obtenirProduits($cnx, $filtre, $tri)
         $param
     );
 }
-
-?>

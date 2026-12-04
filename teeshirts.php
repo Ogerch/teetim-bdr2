@@ -6,13 +6,13 @@
  */
 
 // Librairie du catalogue de produits.
-include('lib/sql.lib.php');
-include('lib/catalogue.lib.php');
+// include('lib/sql.lib.php');
 // Définir la variable $page pour indiquer la page affichée.
 $page = 'teeshirts';
 
 // Inclure la partie de haut de la page.
 include('parties-communes/entete.php');
+include('lib/catalogue.lib.php');
 
 /******* GESTION DU TRI ************/
 $tri = isset($_GET['tri']) ? $_GET['tri'] : "aleatoire";
@@ -85,6 +85,7 @@ $formatteurMontants = new NumberFormatter($langue, NumberFormatter::CURRENCY);
 				<span class="prix">
 					<?= $formatteurMontants->formatCurrency($prd->prix, 'CAD'); ?>
 				</span>
+				<a href="panier-gestion.php?action=ajouter&pid=<?= $prd -> id; ?>"><Button>Ajouter cet articles</Button></a>
 			</div>
 		<?php endforeach; ?>
 	</article>
