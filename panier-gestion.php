@@ -1,5 +1,5 @@
 <?php 
-
+session_start();
 $action = $_GET['action'] ?? false;
 
 include('lib/sql.lib.php');
@@ -7,7 +7,7 @@ include('lib/panier.lib.php');
 
 $cnx = connexion();
 
-$idPanier = validerPanierSession($cnx);
+$idPanier = $_SESSION['idPanier'];
 
 switch($action) {
     case 'ajouter':
@@ -27,6 +27,7 @@ switch($action) {
     default :
     break;
 }
+
 
 header("Location: panier.php");
 

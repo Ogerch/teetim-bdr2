@@ -1,13 +1,19 @@
 <?php
+
+session_start();
 // Inclure les fichiers de librairies requis
 include('lib/i18n.lib.php');
 include('lib/sql.lib.php');
-include('lib/panier.lib.php');
+// include('lib/panier.lib.php');
 
 /************** Gestion du panier *******************/
 $cnx = connexion();
 $idPanier = validerPanierSession($cnx);
 // On genere un numero serie d'un chariot
+
+$detailPanier = obtenirDetailPanier($cnx,$idPanier);
+
+print_r($detailPanier);
 
 $numeroPanier = uniqid("", true);
 // echo $numeroPanier;
